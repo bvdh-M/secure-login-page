@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --cream: #f5f0e8;
+      --dark: #1a1a2e;
+      --accent: #c8a96e;
+      --muted: #6b6b80;
+      --border: #ddd8ce;
+      --surface: rgba(255, 255, 255, 0.72);
+      --panel: rgba(26, 26, 46, 0.96);
+      --shadow: 0 24px 80px rgba(26, 26, 46, 0.12);
+      --success: #2f8f63;
+    }
+
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at top right, rgba(200, 169, 110, 0.25), transparent 32%),
+        radial-gradient(circle at bottom left, rgba(212, 197, 169, 0.3), transparent 30%),
+        linear-gradient(135deg, #f7f1e7 0%, #efe4d3 100%);
+      font-family: 'DM Sans', sans-serif;
+      color: var(--dark);
+    }
+
+    .shell {
+      width: min(1180px, calc(100% - 32px));
+      margin: 20px auto;
+      background: rgba(255, 255, 255, 0.58);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(221, 216, 206, 0.8);
+      border-radius: 32px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 24px 28px;
+      border-bottom: 1px solid rgba(221, 216, 206, 0.8);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: var(--dark);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 24px rgba(26, 26, 46, 0.18);
+    }
+
+    .brand-icon svg {
+      width: 22px;
+      height: 22px;
+      stroke: var(--accent);
+      fill: none;
+      stroke-width: 2;
+    }
+
+    .brand-name {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.35rem;
+      letter-spacing: 0.02em;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .chip,
+    .btn-link {
+      text-decoration: none;
+      border-radius: 999px;
+      padding: 12px 18px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      transition: transform 0.18s, box-shadow 0.18s, background 0.18s, color 0.18s;
+    }
+
+    .chip {
+      color: var(--success);
+      background: rgba(47, 143, 99, 0.12);
+      border: 1px solid rgba(47, 143, 99, 0.18);
+    }
+
+    .btn-link {
+      color: var(--dark);
+      background: rgba(255, 255, 255, 0.7);
+      border: 1px solid rgba(221, 216, 206, 0.9);
+    }
+
+    .chip:hover,
+    .btn-link:hover {
+      transform: translateY(-1px);
+    }
+
+    .content {
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 28px;
+      padding: 30px 28px 28px;
+    }
+
+    .hero {
+      background: linear-gradient(145deg, rgba(26, 26, 46, 0.98), rgba(38, 38, 70, 0.96));
+      color: #fff;
+      border-radius: 28px;
+      padding: 42px;
+      position: relative;
+      overflow: hidden;
+      min-height: 380px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      top: -80px;
+      right: -80px;
+      width: 240px;
+      height: 240px;
+      border-radius: 50%;
+      background: rgba(200, 169, 110, 0.12);
+    }
+
+    .hero::after {
+      content: '';
+      position: absolute;
+      bottom: -60px;
+      left: -60px;
+      width: 180px;
+      height: 180px;
+      border-radius: 50%;
+      background: rgba(200, 169, 110, 0.09);
+    }
+
+    .eyebrow {
+      color: var(--accent);
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      font-weight: 700;
+      margin-bottom: 16px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-title {
+      font-family: 'DM Serif Display', serif;
+      font-size: clamp(2.4rem, 5vw, 4rem);
+      line-height: 1;
+      max-width: 10ch;
+      margin-bottom: 18px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-title em {
+      color: var(--accent);
+      font-style: italic;
+    }
+
+    .hero-copy {
+      max-width: 54ch;
+      font-size: 1rem;
+      line-height: 1.8;
+      color: rgba(255, 255, 255, 0.72);
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-points {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 32px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-point {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 18px;
+      padding: 18px 16px;
+    }
+
+    .hero-point strong {
+      display: block;
+      font-size: 1.2rem;
+      margin-bottom: 6px;
+      color: #fff;
+    }
+
+    .hero-point span {
+      font-size: 0.85rem;
+      line-height: 1.6;
+      color: rgba(255, 255, 255, 0.68);
+    }
+
+    .sidebar {
+      display: grid;
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid rgba(221, 216, 206, 0.9);
+      border-radius: 24px;
+      padding: 24px;
+      box-shadow: 0 18px 45px rgba(26, 26, 46, 0.08);
+    }
+
+    .card h2 {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.5rem;
+      margin-bottom: 12px;
+    }
+
+    .card p {
+      color: var(--muted);
+      line-height: 1.7;
+      font-size: 0.92rem;
+    }
+
+    .meta-list {
+      list-style: none;
+      display: grid;
+      gap: 14px;
+      margin-top: 20px;
+    }
+
+    .meta-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(221, 216, 206, 0.8);
+    }
+
+    .meta-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .meta-label {
+      color: var(--muted);
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      font-weight: 700;
+    }
+
+    .meta-value {
+      text-align: right;
+      font-weight: 600;
+      max-width: 62%;
+      word-break: break-word;
+    }
+
+    .security-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+      padding: 0 28px 28px;
+    }
+
+    .security-tile {
+      background: rgba(255, 255, 255, 0.82);
+      border: 1px solid rgba(221, 216, 206, 0.9);
+      border-radius: 22px;
+      padding: 22px;
+      box-shadow: 0 16px 34px rgba(26, 26, 46, 0.06);
+    }
+
+    .security-tile h3 {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.22rem;
+      margin-bottom: 10px;
+    }
+
+    .security-tile p {
+      color: var(--muted);
+      line-height: 1.7;
+      font-size: 0.9rem;
+    }
+
+    @media (max-width: 920px) {
+      .content,
+      .security-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .hero-points {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .shell {
+        width: min(100% - 20px, 100%);
+        margin: 10px auto;
+        border-radius: 24px;
+      }
+
+      .topbar,
+      .content,
+      .security-grid {
+        padding-left: 18px;
+        padding-right: 18px;
+      }
+
+      .topbar {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .topbar-actions {
+        width: 100%;
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .hero,
+      .card,
+      .security-tile {
+        padding: 22px;
+      }
+
+      .meta-row {
+        flex-direction: column;
+      }
+
+      .meta-value {
+        max-width: 100%;
+        text-align: left;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon">
+          <svg viewBox="0 0 24 24">
+            <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+          </svg>
+        </div>
+        <span class="brand-name">Secure Login</span>
+      </div>
+
+      <div class="topbar-actions">
+        <span class="chip"><%= user.email_verified ? 'Verified Account' : 'Verification Pending' %></span>
+        <a class="btn-link" href="/logout">Logout</a>
+      </div>
+    </header>
+
+    <section class="content">
+      <div class="hero">
+        <div>
+          <p class="eyebrow">Protected Session</p>
+          <h1 class="hero-title">Welcome <em>back</em>.</h1>
+          <p class="hero-copy">
+            You are now inside the authenticated area of the system. This dashboard confirms that session handling,
+            account verification, login protection, and password security checks are all working together.
+          </p>
+        </div>
+
+        <div class="hero-points">
+          <div class="hero-point">
+            <strong>5</strong>
+            <span>Failed logins trigger account lockout protection.</span>
+          </div>
+          <div class="hero-point">
+            <strong>15m</strong>
+            <span>Lockout period limits repeated brute-force attempts.</span>
+          </div>
+          <div class="hero-point">
+            <strong>JWT</strong>
+            <span>Email verification and password reset use expiring tokens.</span>
+          </div>
+        </div>
+      </div>
+
+      <aside class="sidebar">
+        <div class="card">
+          <h2>Account Overview</h2>
+          <p>Your current account record from the protected database session.</p>
+          <ul class="meta-list">
+            <li class="meta-row">
+              <span class="meta-label">Email</span>
+              <span class="meta-value"><%= user.email %></span>
+            </li>
+            <li class="meta-row">
+              <span class="meta-label">Status</span>
+              <span class="meta-value"><%= user.email_verified ? 'Verified' : 'Pending Verification' %></span>
+            </li>
+            <li class="meta-row">
+              <span class="meta-label">Created</span>
+              <span class="meta-value"><%= new Date(user.created_at).toLocaleString() %></span>
+            </li>
+            <li class="meta-row">
+              <span class="meta-label">Password Updated</span>
+              <span class="meta-value"><%= new Date(user.password_changed_at).toLocaleString() %></span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h2>Security Notes</h2>
+          <p>
+            This account area sits behind session authentication, reCAPTCHA-protected login, password hashing,
+            account lockout controls, email verification, and password reset checks with recent-password history.
+          </p>
+        </div>
+      </aside>
+    </section>
+
+    <section class="security-grid">
+      <article class="security-tile">
+        <h3>Password Policy</h3>
+        <p>Passwords are checked for length, mixed character rules, and strength scoring before registration and reset.</p>
+      </article>
+
+      <article class="security-tile">
+        <h3>Email Verification</h3>
+        <p>New accounts remain restricted until the verification link is used successfully.</p>
+      </article>
+
+      <article class="security-tile">
+        <h3>Password Reset</h3>
+        <p>Reset tokens expire, and recent password reuse is blocked using password history records.</p>
+      </article>
+
+      <article class="security-tile">
+        <h3>Account Lockout</h3>
+        <p>Repeated failed attempts are logged and locked to reduce brute-force login abuse.</p>
+      </article>
+    </section>
+  </div>
+</body>
+</html>

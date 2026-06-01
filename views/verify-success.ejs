@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Email Verified Successfully</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+    .container {
+      background: white;
+      padding: 40px;
+      border-radius: 10px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+      max-width: 500px;
+      width: 100%;
+      text-align: center;
+    }
+    .success-icon {
+      font-size: 60px;
+      margin-bottom: 20px;
+      animation: bounce 0.6s ease-in-out;
+    }
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+    h1 {
+      color: #28a745;
+      margin-bottom: 10px;
+      font-size: 28px;
+    }
+    .subtitle {
+      color: #666;
+      margin-bottom: 30px;
+      font-size: 15px;
+    }
+    .email-confirmed {
+      background: #d4edda;
+      border-left: 4px solid #28a745;
+      padding: 15px;
+      border-radius: 5px;
+      margin: 20px 0;
+      color: #155724;
+    }
+    .message {
+      color: #555;
+      line-height: 1.6;
+      margin: 20px 0;
+      font-size: 15px;
+    }
+    .action-buttons {
+      margin-top: 30px;
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .btn {
+      padding: 12px 30px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 15px;
+      transition: all 0.3s;
+      text-decoration: none;
+      display: inline-block;
+      font-weight: 500;
+    }
+    .btn-primary {
+      background-color: #28a745;
+      color: white;
+    }
+    .btn-primary:hover {
+      background-color: #218838;
+      transform: translateY(-2px);
+    }
+    .btn-secondary {
+      background-color: #6c757d;
+      color: white;
+    }
+    .btn-secondary:hover {
+      background-color: #5a6268;
+      transform: translateY(-2px);
+    }
+    .redirect-info {
+      color: #999;
+      font-size: 13px;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="success-icon">✅</div>
+    <h1>Email Verified!</h1>
+    <p class="subtitle">Your account is now active and ready to use</p>
+    
+    <div class="email-confirmed">
+      <strong><%= email %></strong> has been successfully verified.
+    </div>
+    
+    <p class="message">
+      <% if (message) { %>
+        <%= message %>
+      <% } else { %>
+        Congratulations! Your email address has been confirmed. You can now log in to your account and start using all features.
+      <% } %>
+    </p>
+    
+    <div class="action-buttons">
+      <a href="/login" class="btn btn-primary">Go to Login</a>
+      <a href="/" class="btn btn-secondary">Back to Home</a>
+    </div>
+    
+    <p class="redirect-info">
+      You will be automatically redirected to the login page in 5 seconds...
+    </p>
+  </div>
+
+  <script>
+    setTimeout(() => {
+      window.location.href = '/login';
+    }, 5000);
+  </script>
+</body>
+</html>

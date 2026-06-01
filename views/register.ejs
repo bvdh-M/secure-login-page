@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Create Account</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <script src="https://www.google.com/recaptcha/api.js" async defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/zxcvbn/4.4.2/zxcvbn.js"></script>
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --cream: #f5f0e8;
+      --dark: #1a1a2e;
+      --accent: #c8a96e;
+      --muted: #6b6b80;
+      --error: #e05252;
+      --success: #4caf82;
+      --border: #ddd8ce;
+    }
+
+    body {
+      min-height: 100vh;
+      background-color: var(--cream);
+      font-family: 'DM Sans', sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      top: -120px; right: -120px;
+      width: 480px; height: 480px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #e8d5b0 0%, transparent 70%);
+      pointer-events: none; z-index: 0;
+    }
+
+    body::after {
+      content: '';
+      position: fixed;
+      bottom: -100px; left: -100px;
+      width: 380px; height: 380px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #d4c5a9 0%, transparent 70%);
+      pointer-events: none; z-index: 0;
+    }
+
+    .page-wrapper {
+      display: flex;
+      width: 100%;
+      max-width: 980px;
+      min-height: 600px;
+      position: relative;
+      z-index: 1;
+      padding: 24px;
+    }
+
+    .left-panel {
+      flex: 1;
+      background: var(--dark);
+      border-radius: 28px 0 0 28px;
+      padding: 56px 48px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+      animation: slideInLeft 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .left-panel::before {
+      content: '';
+      position: absolute;
+      top: -60px; right: -60px;
+      width: 260px; height: 260px;
+      border-radius: 50%;
+      background: rgba(200, 169, 110, 0.12);
+      pointer-events: none;
+    }
+
+    .left-panel::after {
+      content: '';
+      position: absolute;
+      bottom: -40px; left: -40px;
+      width: 200px; height: 200px;
+      border-radius: 50%;
+      background: rgba(200, 169, 110, 0.08);
+      pointer-events: none;
+    }
+
+    .brand { display: flex; align-items: center; gap: 12px; }
+
+    .brand-icon {
+      width: 40px; height: 40px;
+      border-radius: 12px;
+      background: var(--accent);
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    .brand-icon svg {
+      width: 20px; height: 20px;
+      stroke: var(--dark); fill: none; stroke-width: 2;
+    }
+
+    .brand-name {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.25rem; color: #fff;
+    }
+
+    .left-content {
+      flex: 1;
+      display: flex; flex-direction: column; justify-content: center;
+      padding: 48px 0 24px;
+    }
+
+    .left-tagline {
+      font-family: 'DM Serif Display', serif;
+      font-size: 2.6rem; line-height: 1.2;
+      color: #fff; margin-bottom: 20px;
+    }
+
+    .left-tagline em { color: var(--accent); font-style: italic; }
+
+    .left-desc {
+      font-size: 0.95rem;
+      color: rgba(255,255,255,0.5);
+      line-height: 1.7; max-width: 260px;
+    }
+
+    .feature-list {
+      list-style: none; margin-top: 36px;
+      display: flex; flex-direction: column; gap: 14px;
+    }
+
+    .feature-list li {
+      display: flex; align-items: center; gap: 12px;
+      font-size: 0.875rem; color: rgba(255,255,255,0.6);
+    }
+
+    .feature-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%; background: var(--accent); flex-shrink: 0;
+    }
+
+    .left-footer { font-size: 0.8rem; color: rgba(255,255,255,0.25); }
+
+    .right-panel {
+      flex: 1.1;
+      background: #fff;
+      border-radius: 0 28px 28px 0;
+      padding: 56px 52px;
+      display: flex; flex-direction: column; justify-content: center;
+      animation: slideInRight 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation-delay: 0.08s;
+      overflow-y: auto;
+    }
+
+    .form-header { margin-bottom: 36px; }
+
+    .form-eyebrow {
+      font-size: 0.75rem; font-weight: 600;
+      letter-spacing: 0.12em; text-transform: uppercase;
+      color: var(--accent); margin-bottom: 8px;
+    }
+
+    .form-title {
+      font-family: 'DM Serif Display', serif;
+      font-size: 2rem; color: var(--dark);
+    }
+
+    .form-subtitle {
+      margin-top: 8px; font-size: 0.875rem; color: var(--muted);
+    }
+
+    .form-subtitle a {
+      color: var(--dark); font-weight: 600;
+      text-decoration: none;
+      border-bottom: 1.5px solid var(--accent);
+      padding-bottom: 1px; transition: color 0.2s;
+    }
+
+    .form-subtitle a:hover { color: var(--accent); }
+
+    .server-alert {
+      display: none; align-items: center; gap: 10px;
+      background: #fef2f2; border: 1px solid #fecaca;
+      border-radius: 10px; padding: 12px 14px;
+      margin-bottom: 24px; font-size: 0.875rem;
+      color: var(--error);
+    }
+
+    .server-alert.show { display: flex; }
+    .server-alert svg { flex-shrink: 0; width: 16px; height: 16px; }
+
+    .field { margin-bottom: 20px; }
+
+    .field label {
+      display: block; font-size: 0.8rem; font-weight: 600;
+      color: var(--dark); margin-bottom: 8px; letter-spacing: 0.03em;
+    }
+
+    .input-wrapper { position: relative; }
+
+    .input-wrapper svg.field-icon {
+      position: absolute; left: 16px; top: 50%;
+      transform: translateY(-50%);
+      width: 16px; height: 16px;
+      stroke: var(--muted); fill: none; stroke-width: 2;
+      pointer-events: none; transition: stroke 0.2s;
+    }
+
+    .input-wrapper:focus-within svg.field-icon { stroke: var(--accent); }
+
+    .field input {
+      width: 100%;
+      padding: 14px 16px 14px 44px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.9rem; color: var(--dark);
+      background: var(--cream); outline: none;
+      transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+    }
+
+    .field input:focus {
+      border-color: var(--accent); background: #fff;
+      box-shadow: 0 0 0 4px rgba(200, 169, 110, 0.12);
+    }
+
+    .field input.error { border-color: var(--error); background: #fff5f5; }
+
+    .field-error {
+      font-size: 0.78rem; color: var(--error);
+      margin-top: 6px; display: none;
+    }
+
+    .field-error.visible { display: block; }
+
+    .toggle-pass {
+      position: absolute; right: 14px; top: 50%;
+      transform: translateY(-50%);
+      background: none; border: none; cursor: pointer;
+      color: var(--muted); padding: 4px;
+      display: flex; align-items: center; transition: color 0.2s;
+    }
+
+    .toggle-pass:hover { color: var(--dark); }
+    .toggle-pass svg { width: 17px; height: 17px; stroke: currentColor; fill: none; stroke-width: 2; }
+
+    .strength-bar { margin-top: 10px; display: flex; gap: 4px; }
+
+    .strength-segment {
+      flex: 1; height: 3px; border-radius: 99px;
+      background: var(--border); transition: background 0.3s;
+    }
+
+    .strength-label { font-size: 0.75rem; color: var(--muted); margin-top: 5px; }
+
+    .pw-rules {
+      list-style: none;
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .pw-rules li {
+      font-size: 0.75rem;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      transition: color 0.2s;
+    }
+
+    .pw-rules li.passed { color: var(--success); }
+    .pw-rules li.failed { color: var(--error); }
+
+    .rule-icon {
+      width: 14px; height: 14px;
+      border-radius: 50%;
+      border: 1.5px solid currentColor;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 9px;
+      transition: background 0.2s, border-color 0.2s;
+    }
+
+    .passed .rule-icon::after { content: '✓'; color: var(--success); font-weight: 700; }
+    .failed .rule-icon::after { content: '✕'; color: var(--error); }
+
+    .recaptcha-wrap { margin-top: 16px; margin-bottom: 20px; }
+
+    .btn-submit {
+      width: 100%; padding: 15px;
+      background: var(--dark); color: #fff;
+      border: none; border-radius: 12px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.95rem; font-weight: 600;
+      cursor: pointer; margin-top: 8px; letter-spacing: 0.02em;
+      transition: background 0.2s, transform 0.15s, box-shadow 0.2s;
+    }
+
+    .btn-submit:hover {
+      background: #2a2a4a;
+      box-shadow: 0 8px 24px rgba(26,26,46,0.25);
+      transform: translateY(-1px);
+    }
+
+    .btn-submit:active { transform: translateY(0); }
+    .btn-submit.loading { pointer-events: none; opacity: 0.7; }
+
+    @keyframes slideInLeft {
+      from { opacity: 0; transform: translateX(-30px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+
+    @keyframes slideInRight {
+      from { opacity: 0; transform: translateX(30px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+
+    @media (max-width: 720px) {
+      .page-wrapper { flex-direction: column; max-width: 440px; padding: 16px; }
+      .left-panel { border-radius: 20px 20px 0 0; padding: 36px 32px; }
+      .left-content { padding: 24px 0 16px; }
+      .left-tagline { font-size: 1.8rem; }
+      .feature-list, .left-footer { display: none; }
+      .right-panel { border-radius: 0 0 20px 20px; padding: 36px 32px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="page-wrapper">
+
+  <div class="left-panel">
+    <div class="brand">
+      <div class="brand-icon">
+        <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+      </div>
+      <span class="brand-name">Secure Access</span>
+    </div>
+
+    <div class="left-content">
+      <h2 class="left-tagline">Create your <em>secure</em> account today</h2>
+      <p class="left-desc">Register to get protected access with strong credentials and a safer sign-in experience.</p>
+      <ul class="feature-list">
+        <li><span class="feature-dot"></span> Secure account setup</li>
+        <li><span class="feature-dot"></span> Strong password guidance</li>
+        <li><span class="feature-dot"></span> Safer access from the start</li>
+      </ul>
+    </div>
+
+    <div class="left-footer">© 2026 Secure Access. All rights reserved.</div>
+  </div>
+
+  <div class="right-panel">
+    <div class="form-header">
+      <p class="form-eyebrow">Get started</p>
+      <h1 class="form-title">Create account</h1>
+      <p class="form-subtitle">Already have one? <a href="/login">Sign in</a></p>
+    </div>
+
+    <% if (typeof error !== 'undefined' && error) { %>
+    <div class="server-alert show">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="10"/>
+        <line x1="12" y1="8" x2="12" y2="12"/>
+        <line x1="12" y1="16" x2="12.01" y2="16"/>
+      </svg>
+      <%= error %>
+    </div>
+    <% } %>
+
+    <form id="registerForm" action="/register" method="POST" novalidate>
+
+      <div class="field" id="field-email">
+        <label for="email">Email address</label>
+        <div class="input-wrapper">
+          <input
+            type="email"
+            id="email"
+            name="email"
+            placeholder="you@example.com"
+            autocomplete="email"
+            value="<%= typeof formData !== 'undefined' && formData.email ? formData.email : '' %>"
+          />
+          <svg class="field-icon" viewBox="0 0 24 24">
+            <rect x="2" y="4" width="20" height="16" rx="2"/>
+            <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+          </svg>
+        </div>
+        <span class="field-error" id="err-email">⚠ Please enter a valid email address.</span>
+      </div>
+
+      <div class="field" id="field-password">
+        <label for="password">Password</label>
+        <div class="input-wrapper">
+          <input
+            type="password"
+            id="password"
+            name="password"
+            placeholder="Create a strong password"
+            autocomplete="new-password"
+          />
+          <svg class="field-icon" viewBox="0 0 24 24">
+            <rect x="3" y="11" width="18" height="11" rx="2"/>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+          </svg>
+          <button type="button" class="toggle-pass" id="togglePass">
+            <svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+
+        <div class="strength-bar">
+          <div class="strength-segment" id="s1"></div>
+          <div class="strength-segment" id="s2"></div>
+          <div class="strength-segment" id="s3"></div>
+          <div class="strength-segment" id="s4"></div>
+        </div>
+        <div class="strength-label" id="strengthLabel">Enter a password</div>
+
+        <ul class="pw-rules" id="pwRules">
+          <li id="rule-length">  <span class="rule-icon"></span> At least 8 characters</li>
+          <li id="rule-upper">   <span class="rule-icon"></span> One uppercase letter (A-Z)</li>
+          <li id="rule-lower">   <span class="rule-icon"></span> One lowercase letter (a-z)</li>
+          <li id="rule-number">  <span class="rule-icon"></span> One number (0-9)</li>
+          <li id="rule-special"> <span class="rule-icon"></span> One special symbol (!@#$...)</li>
+        </ul>
+
+        <span class="field-error" id="err-password">⚠ Please enter a password.</span>
+      </div>
+
+      <div class="field" id="field-confirm">
+        <label for="confirmPassword">Confirm password</label>
+        <div class="input-wrapper">
+          <input
+            type="password"
+            id="confirmPassword"
+            name="confirmPassword"
+            placeholder="Re-enter your password"
+            autocomplete="new-password"
+          />
+          <svg class="field-icon" viewBox="0 0 24 24">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          </svg>
+          <button type="button" class="toggle-pass" id="toggleConfirm">
+            <svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+        <span class="field-error" id="err-confirm">⚠ Passwords do not match.</span>
+      </div>
+
+      <div class="recaptcha-wrap">
+        <div class="g-recaptcha" data-sitekey="<%= recaptchaSiteKey %>"></div>
+      </div>
+
+      <button type="submit" class="btn-submit" id="submitBtn">Create Account</button>
+
+    </form>
+  </div>
+
+</div>
+
+<script>
+  function makeToggle(btnId, inputId) {
+    document.getElementById(btnId).addEventListener('click', function() {
+      var inp = document.getElementById(inputId);
+      inp.type = inp.type === 'password' ? 'text' : 'password';
+    });
+  }
+  makeToggle('togglePass', 'password');
+  makeToggle('toggleConfirm', 'confirmPassword');
+
+  var rules = [
+    { id: 'rule-length',  test: function(pw){ return pw.length >= 8; } },
+    { id: 'rule-upper',   test: function(pw){ return /[A-Z]/.test(pw); } },
+    { id: 'rule-lower',   test: function(pw){ return /[a-z]/.test(pw); } },
+    { id: 'rule-number',  test: function(pw){ return /[0-9]/.test(pw); } },
+    { id: 'rule-special', test: function(pw){ return /[^A-Za-z0-9]/.test(pw); } },
+  ];
+
+  function checkRules(pw) {
+    var allPassed = true;
+    rules.forEach(function(rule) {
+      var li     = document.getElementById(rule.id);
+      var passed = rule.test(pw);
+      li.classList.toggle('passed', passed);
+      li.classList.toggle('failed', pw.length > 0 && !passed);
+      if (!passed) allPassed = false;
+    });
+    return allPassed;
+  }
+
+  var segments = ['s1','s2','s3','s4'].map(function(id){ return document.getElementById(id); });
+  var colors   = ['#e05252', '#f5a623', '#f5a623', '#c8a96e', '#4caf82'];
+  var labels   = ['Too weak', 'Weak', 'Fair', 'Good', 'Strong'];
+
+  document.getElementById('password').addEventListener('input', function() {
+    var pw  = this.value;
+    var lbl = document.getElementById('strengthLabel');
+
+    if (pw.length === 0) {
+      segments.forEach(function(s){ s.style.background = '#ddd8ce'; });
+      lbl.textContent = 'Enter a password';
+      lbl.style.color = '#6b6b80';
+      rules.forEach(function(rule){
+        var li = document.getElementById(rule.id);
+        li.classList.remove('passed', 'failed');
+      });
+      return;
+    }
+
+    checkRules(pw);
+
+    var result = zxcvbn(pw);
+    var score  = result.score;
+
+    segments.forEach(function(s, i){
+      s.style.background = i < score ? colors[score] : '#ddd8ce';
+    });
+
+    lbl.textContent = labels[score] + ' password';
+    lbl.style.color = colors[score];
+
+    var feedback = result.feedback.suggestions[0] || result.feedback.warning;
+    if (feedback) {
+      lbl.textContent = labels[score] + ' — ' + feedback;
+    }
+  });
+
+  function showError(inputId, errId, show) {
+    document.getElementById(inputId).classList.toggle('error', show);
+    document.getElementById(errId).classList.toggle('visible', show);
+  }
+
+  document.getElementById('email').addEventListener('blur', function() {
+    var ok = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(this.value);
+    showError('email', 'err-email', this.value.length > 0 && !ok);
+  });
+
+  document.getElementById('password').addEventListener('blur', function() {
+    if (this.value.length > 0) checkRules(this.value);
+  });
+
+  document.getElementById('confirmPassword').addEventListener('blur', function() {
+    var match = this.value === document.getElementById('password').value;
+    showError('confirmPassword', 'err-confirm', this.value.length > 0 && !match);
+  });
+
+  document.getElementById('registerForm').addEventListener('submit', function(e) {
+    var valid = true;
+
+    var email = document.getElementById('email').value;
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      showError('email', 'err-email', true);
+      valid = false;
+    }
+
+    var pw = document.getElementById('password').value;
+    if (pw.length === 0) {
+      showError('password', 'err-password', true);
+      valid = false;
+    } else {
+      var pwValid = checkRules(pw);
+
+      if (!pwValid) {
+        valid = false;
+      } else {
+        var strengthResult = zxcvbn(pw);
+        if (strengthResult.score < 4) {
+          var feedback = strengthResult.feedback.suggestions[0] || 'Try a less predictable password.';
+          var lbl = document.getElementById('strengthLabel');
+          lbl.textContent = '⚠ Too easy to guess — ' + feedback;
+          lbl.style.color = '#e05252';
+          valid = false;
+        }
+      }
+    }
+
+    var cpw = document.getElementById('confirmPassword').value;
+    if (cpw !== pw) {
+      showError('confirmPassword', 'err-confirm', true);
+      valid = false;
+    }
+
+    if (!valid) { e.preventDefault(); return; }
+
+    var btn = document.getElementById('submitBtn');
+    btn.textContent = 'Creating account…';
+    btn.classList.add('loading');
+  });
+</script>
+</body>
+</html>

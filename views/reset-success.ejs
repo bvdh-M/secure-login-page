@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Password Reset Successful</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --cream: #f5f0e8;
+      --dark: #1a1a2e;
+      --accent: #c8a96e;
+      --muted: #6b6b80;
+      --success: #10b981;
+      --border: #ddd8ce;
+    }
+
+    body {
+      min-height: 100vh;
+      background-color: var(--cream);
+      font-family: 'DM Sans', sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      top: -120px; right: -120px;
+      width: 480px; height: 480px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #e8d5b0 0%, transparent 70%);
+      pointer-events: none; z-index: 0;
+    }
+
+    body::after {
+      content: '';
+      position: fixed;
+      bottom: -100px; left: -100px;
+      width: 380px; height: 380px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #d4c5a9 0%, transparent 70%);
+      pointer-events: none; z-index: 0;
+    }
+
+    .page-wrapper {
+      display: flex;
+      width: 100%;
+      max-width: 980px;
+      min-height: 580px;
+      position: relative;
+      z-index: 1;
+      padding: 24px;
+    }
+
+    .left-panel {
+      flex: 1;
+      background: var(--dark);
+      border-radius: 28px 0 0 28px;
+      padding: 56px 48px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+      animation: slideInLeft 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .left-panel::before {
+      content: '';
+      position: absolute;
+      top: -60px; right: -60px;
+      width: 260px; height: 260px;
+      border-radius: 50%;
+      background: rgba(200, 169, 110, 0.12);
+      pointer-events: none;
+    }
+
+    .left-panel::after {
+      content: '';
+      position: absolute;
+      bottom: -40px; left: -40px;
+      width: 200px; height: 200px;
+      border-radius: 50%;
+      background: rgba(200, 169, 110, 0.08);
+      pointer-events: none;
+    }
+
+    .brand { display: flex; align-items: center; gap: 12px; }
+
+    .brand-icon {
+      width: 40px; height: 40px;
+      border-radius: 12px;
+      background: var(--accent);
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    .brand-icon svg {
+      width: 20px; height: 20px;
+      stroke: var(--dark); fill: none; stroke-width: 2;
+    }
+
+    .brand-name {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.25rem; color: #fff;
+    }
+
+    .left-content {
+      flex: 1;
+      display: flex; flex-direction: column; justify-content: center;
+      padding: 48px 0 24px;
+    }
+
+    .left-tagline {
+      font-family: 'DM Serif Display', serif;
+      font-size: 2.6rem; line-height: 1.2;
+      color: #fff; margin-bottom: 20px;
+    }
+
+    .left-tagline em { color: var(--accent); font-style: italic; }
+
+    .left-desc {
+      font-size: 0.95rem;
+      color: rgba(255,255,255,0.5);
+      line-height: 1.7; max-width: 260px;
+    }
+
+    .feature-list {
+      list-style: none; margin-top: 36px;
+      display: flex; flex-direction: column; gap: 14px;
+    }
+
+    .feature-list li {
+      display: flex; align-items: center; gap: 12px;
+      font-size: 0.875rem; color: rgba(255,255,255,0.6);
+    }
+
+    .feature-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%; background: var(--accent); flex-shrink: 0;
+    }
+
+    .left-footer { font-size: 0.8rem; color: rgba(255,255,255,0.25); }
+
+    .right-panel {
+      flex: 1.1;
+      background: #fff;
+      border-radius: 0 28px 28px 0;
+      padding: 56px 52px;
+      display: flex; flex-direction: column; justify-content: center;
+      animation: slideInRight 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation-delay: 0.08s;
+    }
+
+    .form-eyebrow {
+      font-size: 0.75rem; font-weight: 600;
+      letter-spacing: 0.12em; text-transform: uppercase;
+      color: var(--accent); margin-bottom: 8px;
+    }
+
+    .form-title {
+      font-family: 'DM Serif Display', serif;
+      font-size: 2rem; color: var(--dark);
+    }
+
+    .form-subtitle {
+      margin-top: 8px; font-size: 0.875rem;
+      color: var(--muted); margin-bottom: 32px;
+    }
+
+    .form-subtitle a {
+      color: var(--dark); font-weight: 600;
+      text-decoration: none;
+      border-bottom: 1.5px solid var(--accent);
+      padding-bottom: 1px; transition: color 0.2s;
+    }
+
+    .form-subtitle a:hover { color: var(--accent); }
+
+    .success-box {
+      display: flex; align-items: center; gap: 16px;
+      background: #f0fdf4;
+      border: 2px solid #bbf7d0;
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 32px;
+      animation: successPulse 0.6s ease-out;
+    }
+
+    .success-icon {
+      width: 48px; height: 48px;
+      border-radius: 50%;
+      background: var(--success);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .success-icon svg {
+      width: 24px; height: 24px;
+      stroke: #fff; fill: none; stroke-width: 3;
+    }
+
+    .success-content h3 {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.25rem; color: var(--dark);
+      margin-bottom: 4px;
+    }
+
+    .success-content p {
+      font-size: 0.875rem; color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .btn-primary {
+      width: 100%; padding: 15px;
+      background: var(--dark); color: #fff;
+      border: none; border-radius: 12px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.95rem; font-weight: 600;
+      cursor: pointer; letter-spacing: 0.02em;
+      text-decoration: none; text-align: center;
+      display: inline-block;
+      transition: background 0.2s, transform 0.15s, box-shadow 0.2s;
+    }
+
+    .btn-primary:hover {
+      background: #2a2a4a;
+      box-shadow: 0 8px 24px rgba(26,26,46,0.25);
+      transform: translateY(-1px);
+    }
+
+    .btn-primary:active { transform: translateY(0); }
+
+    @keyframes slideInLeft {
+      from { opacity: 0; transform: translateX(-30px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+
+    @keyframes slideInRight {
+      from { opacity: 0; transform: translateX(30px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+
+    @keyframes successPulse {
+      0% { opacity: 0; transform: scale(0.95); }
+      50% { opacity: 1; transform: scale(1.02); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    @media (max-width: 720px) {
+      .page-wrapper { flex-direction: column; max-width: 440px; padding: 16px; }
+      .left-panel { border-radius: 20px 20px 0 0; padding: 36px 32px; }
+      .left-content { padding: 24px 0 16px; }
+      .left-tagline { font-size: 1.8rem; }
+      .feature-list, .left-footer { display: none; }
+      .right-panel { border-radius: 0 0 20px 20px; padding: 36px 32px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="page-wrapper">
+
+  <div class="left-panel">
+    <div class="brand">
+      <div class="brand-icon">
+        <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+      </div>
+      <span class="brand-name">Nexus</span>
+    </div>
+
+    <div class="left-content">
+      <h2 class="left-tagline">Password <em>reset</em> complete</h2>
+      <p class="left-desc">Your password has been successfully updated. You can now sign in with your new password.</p>
+      <ul class="feature-list">
+        <li><span class="feature-dot"></span> Password securely updated</li>
+        <li><span class="feature-dot"></span> Account protection active</li>
+        <li><span class="feature-dot"></span> Ready to sign in</li>
+      </ul>
+    </div>
+
+    <div class="left-footer">© 2026 Nexus. All rights reserved.</div>
+  </div>
+
+  <div class="right-panel">
+    <p class="form-eyebrow">Success</p>
+    <h1 class="form-title">Password Reset Complete</h1>
+    <p class="form-subtitle">Your password has been successfully updated for <strong><%= email %></strong></p>
+
+    <div class="success-box">
+      <div class="success-icon">
+        <svg viewBox="0 0 24 24">
+          <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+          <polyline points="22,4 12,14.01 9,11.01"/>
+        </svg>
+      </div>
+      <div class="success-content">
+        <h3>Password Updated Successfully!</h3>
+        <p>Your new password is now active. You can sign in to your account using your updated credentials.</p>
+      </div>
+    </div>
+
+    <a href="/login" class="btn-primary">Sign In Now</a>
+
+  </div>
+
+</div>
+
+</body>
+</html>

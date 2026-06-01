@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Verify Your Email</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+    .container {
+      background: white;
+      padding: 40px;
+      border-radius: 10px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+      max-width: 500px;
+      width: 100%;
+      text-align: center;
+    }
+    .icon {
+      font-size: 50px;
+      margin-bottom: 20px;
+    }
+    h1 {
+      color: #333;
+      margin-bottom: 10px;
+      font-size: 28px;
+    }
+    .subtitle {
+      color: #666;
+      margin-bottom: 20px;
+      font-size: 14px;
+    }
+    .email-info {
+      background: #f0f2f5;
+      padding: 15px;
+      border-radius: 8px;
+      margin: 20px 0;
+      word-break: break-all;
+      font-weight: 500;
+      color: #333;
+    }
+    .message {
+      color: #555;
+      line-height: 1.6;
+      margin: 20px 0;
+      font-size: 15px;
+    }
+    .steps {
+      text-align: left;
+      background: #f9f9f9;
+      padding: 20px;
+      border-radius: 8px;
+      margin: 20px 0;
+    }
+    .steps ol {
+      margin-left: 20px;
+      color: #555;
+      line-height: 1.8;
+    }
+    .steps li {
+      margin-bottom: 10px;
+    }
+    .resend-section {
+      margin-top: 30px;
+      padding-top: 20px;
+      border-top: 1px solid #ddd;
+    }
+    .btn {
+      background-color: #667eea;
+      color: white;
+      padding: 12px 30px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 15px;
+      transition: background-color 0.3s;
+      text-decoration: none;
+      display: inline-block;
+      font-weight: 500;
+    }
+    .btn:hover {
+      background-color: #5568d3;
+    }
+    .login-link {
+      margin-top: 20px;
+    }
+    .login-link a {
+      color: #667eea;
+      text-decoration: none;
+      font-weight: 500;
+    }
+    .login-link a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="icon">✉️</div>
+    <h1>Verify Your Email</h1>
+    <p class="subtitle"><%= typeof isLoginAttempt !== 'undefined' && isLoginAttempt ? 'Please verify your account before logging in' : 'Account created successfully!' %></p>
+    
+    <div class="message">
+      We've sent a verification link to:
+    </div>
+    <div class="email-info"><%= email %></div>
+    
+    <% if (typeof message !== 'undefined' && message) { %>
+      <div class="message" style="background: #fff3cd; padding: 10px; border-radius: 5px; border-left: 4px solid #ffc107;">
+        <%= message %>
+      </div>
+    <% } %>
+    
+    <div class="steps">
+      <ol>
+        <li>Check your email inbox</li>
+        <li>Click the verification link in the email</li>
+        <li>Your account will be activated immediately</li>
+      </ol>
+    </div>
+    
+    <p class="message">
+      The verification link will expire in <strong>2 minutes</strong>.
+    </p>
+    
+    <div class="resend-section">
+      <p style="color: #666; margin-bottom: 15px; font-size: 14px;">
+        Didn't receive the email? Check your spam folder.
+      </p>
+      <form action="/resend-verification" method="POST">
+        <input type="hidden" name="email" value="<%= email %>">
+        <button type="submit" class="btn">Resend Verification Email</button>
+      </form>
+    </div>
+    
+    <div class="login-link">
+      <p><a href="/login">← Back to login</a></p>
+    </div>
+  </div>
+</body>
+</html>
